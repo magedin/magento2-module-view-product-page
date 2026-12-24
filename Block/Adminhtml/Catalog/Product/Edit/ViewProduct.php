@@ -13,97 +13,114 @@ declare(strict_types=1);
 
 namespace MagedIn\ViewProductPage\Block\Adminhtml\Catalog\Product\Edit;
 
-use Magento\Catalog\Api\Data\ProductInterface;
+use MagedIn\ViewProductPage\Model\ProductPageAvailability;
+use MagedIn\ViewProductPage\Model\StorefrontUrl;
+use MagedIn\ViewProductPage\Model\StoreResolver;
 use Magento\Catalog\Block\Adminhtml\Product\Edit\Button\Generic;
-use Magento\Catalog\Model\Product;
-use Magento\Catalog\Model\Product\Url as ProductUrl;
 use Magento\Framework\App\RequestInterface;
-use Magento\Framework\Exception\NoSuchEntityException;
+use Magento\Framework\Escaper;
 use Magento\Framework\Registry;
 use Magento\Framework\View\Element\UiComponent\Context;
-use Magento\Store\Model\StoreManagerInterface;
 
+/**
+ * Button of the product edit page that opens the product on the storefront.
+ */
 class ViewProduct extends Generic
 {
-    /**
-     * @var ProductUrl
-     */
-    private ProductUrl $productUrl;
-
-    /**
-     * @var StoreManagerInterface
-     */
-    private StoreManagerInterface $storeManager;
-
     /**
      * @var RequestInterface
      */
     private RequestInterface $request;
 
     /**
+     * @var StoreResolver
+     */
+    private StoreResolver $storeResolver;
+
+    /**
+     * @var ProductPageAvailability
+     */
+    private ProductPageAvailability $availability;
+
+    /**
+     * @var StorefrontUrl
+     */
+    private StorefrontUrl $storefrontUrl;
+
+    /**
+     * @var Escaper
+     */
+    private Escaper $escaper;
+
+    /**
      * @param Context $context
      * @param Registry $registry
-     * @param ProductUrl $productUrl
-     * @param StoreManagerInterface $storeManager
      * @param RequestInterface $request
+     * @param StoreResolver $storeResolver
+     * @param ProductPageAvailability $availability
+     * @param StorefrontUrl $storefrontUrl
+     * @param Escaper $escaper
      */
     public function __construct(
         Context $context,
         Registry $registry,
-        ProductUrl $productUrl,
-        StoreManagerInterface $storeManager,
-        RequestInterface $request
+        RequestInterface $request,
+        StoreResolver $storeResolver,
+        ProductPageAvailability $availability,
+        StorefrontUrl $storefrontUrl,
+        Escaper $escaper
     ) {
         parent::__construct($context, $registry);
-        $this->productUrl = $productUrl;
-        $this->storeManager = $storeManager;
         $this->request = $request;
+        $this->storeResolver = $storeResolver;
+        $this->availability = $availability;
+        $this->storefrontUrl = $storefrontUrl;
+        $this->escaper = $escaper;
     }
 
     /**
-     * Get Button Data
+     * Get the button data.
+     *
+     * A product that was not saved yet has no page, so there is no button. When the storefront would answer
+     * "page not found", the button is disabled and its tooltip tells the reason.
      *
      * @return array
      */
     public function getButtonData(): array
     {
-        return [
+        $product = $this->getProduct();
+        if (!$product || !$product->getId()) {
+            return [];
+        }
+        $store = $this->storeResolver->resolve($product, $this->getRequestedStoreId());
+        if (!$store) {
+            return [];
+        }
+
+        $button = [
             'label' => __('View on Storefront'),
-            'on_click' => sprintf("window.open('%s');", $this->getProductUrl()),
             'class' => 'secondary',
             'sort_order' => 1,
+        ];
+        $reason = $this->availability->getUnavailableReason($product, $store);
+        if ($reason) {
+            return $button + ['title' => $reason, 'disabled' => true, 'on_click' => ''];
+        }
+        $url = $this->storefrontUrl->get($product, $store);
+        return $button + [
+            'title' => __('View on Storefront: %1', $store->getName()),
+            'on_click' => sprintf("window.open('%s', '_blank', 'noopener');", $this->escaper->escapeJs($url)),
         ];
     }
 
     /**
-     * @return string
-     */
-    public function getProductUrl(): string
-    {
-        /** @var Product | ProductInterface $product */
-        $product = $this->getProduct();
-        $product->setStoreId($this->getResolvedStoreId());
-        return $this->productUrl->getProductUrl($product);
-    }
-
-    /**
-     * DocBlock for method.
+     * Get the ID of the store view selected in the form.
      *
      * @return int
      */
-    private function getResolvedStoreId(): int
+    private function getRequestedStoreId(): int
     {
-        try {
-            /**
-             * Confirm the store ID provided really exists.
-             * @var int $storeId
-             */
-            $defaultStoreId = (int) $this->storeManager->getDefaultStoreView()->getId();
-            $storeId = $this->request->getParam('store', $defaultStoreId);
-            $storeId = $this->storeManager->getStore($storeId)->getId();
-        } catch (NoSuchEntityException $e) {
-            $storeId = $this->storeManager->getDefaultStoreView()->getId();
-        }
-        return (int) $storeId;
+        $storeId = $this->request->getParam('store', 0);
+        return is_scalar($storeId) ? (int) $storeId : 0;
     }
 }
