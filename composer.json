@@ -1,6 +1,6 @@
 {
     "name": "magedin/module-view-product-page",
-    "description": "This module enables the shopper to view the product page in the front store by clicking one button on the admin product edit page.",
+    "description": "Adds a button to the admin product edit page that opens the product on the storefront.",
     "autoload": {
         "files": [
             "registration.php"
@@ -11,7 +11,9 @@
     },
     "require": {
         "php": "^7.4||^8.0",
-        "magento/framework": "*"
+        "magento/framework": "*",
+        "magento/module-catalog": "*",
+        "magento/module-store": "*"
     },
     "require-dev": {
         "magedin/magento2-develop-tools": "~1.0.0"
@@ -48,14 +50,20 @@
             "@coding-standard",
             "@phpunit"
         ],
-        "phpunit": "vendor/bin/phpunit Test",
+        "phpunit": "vendor/bin/phpunit Test/Unit",
         "phpcs-configure": [
             "vendor/bin/phpcs --config-set installed_paths vendor/magento/magento-coding-standard"
         ],
         "phpcs": [
             "@phpcs-configure",
-            "vendor/bin/phpcs --standard=Magento2 --severity=1 --extensions=php Console Model Test"
+            "vendor/bin/phpcs --standard=Magento2 --severity=1 --extensions=php Block Model Test"
         ],
-        "phpmd": "vendor/bin/phpmd Block/ text cleancode,codesize,controversial,design,naming,unusedcode"
+        "phpmd": "vendor/bin/phpmd Block,Model text cleancode,codesize,controversial,design,naming,unusedcode"
+    },
+    "support": {
+        "email": "support@magedin.com"
+    },
+    "extra": {
+        "module": "MagedIn_ViewProductPage"
     }
 }

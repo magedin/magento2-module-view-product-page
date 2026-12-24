@@ -1,21 +1,25 @@
 name: Magento 2 Coding Standard
 
-# Run this workflow every time a new commit pushed to your repository or pull requested is created.
-on: [push, pull_request]
+# Run on every pull request and on every change to master.
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
 
 jobs:
-  # Set the job key. The key is displayed as the job name
-  # when a job name is not provided
   magento2-coding-standard:
-    # Name the Job
     name: Magento 2 Coding Standard
-
-    # Set the type of machine to run on
     runs-on: ubuntu-latest
 
     steps:
-      # Checks out a copy of your repository on the ubuntu-latest machine
       - name: Checkout Code
         uses: actions/checkout@v4
-      - name: Running Magento 2 Coding Standard Check
-        uses: extdn/github-actions-m2/magento-coding-standard/7.4@master
+
+      - name: Install the Magento 2 Coding Standard
+        run: composer create-project --no-interaction --no-progress --no-dev magento/magento-coding-standard "$RUNNER_TEMP/standard"
+
+      - name: Check the PHP files
+        run: '"$RUNNER_TEMP/standard/vendor/bin/phpcs" --standard=Magento2 --extensions=php,phtml --severity=1 .'
