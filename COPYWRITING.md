@@ -62,6 +62,8 @@ bin/magento setup:di:compile
 bin/magento cache:clean
 ```
 
+In production mode, also run `bin/magento setup:static-content:deploy` before cleaning the cache.
+
 **Before an update:** Until version 1.0.1, a product saved in "All Store Views" was saved in the default store view. The values saved there still have priority. The README says how to correct them.
 
 ## Limits
