@@ -137,7 +137,7 @@ class ViewProductTest extends TestCase
 
         $this->assertSame('View on Storefront', (string) $data['label']);
         $this->assertSame('View on Storefront: German', (string) $data['title']);
-        $this->assertSame("window.open('bag.html', '_blank', 'noopener');", $data['on_click']);
+        $this->assertSame("window.open('bag.html', '_blank', 'noopener,noreferrer');", $data['on_click']);
         $this->assertArrayNotHasKey('disabled', $data);
     }
 
@@ -154,12 +154,54 @@ class ViewProductTest extends TestCase
 
         $script = $this->button->getButtonData()['on_click'];
 
-        $this->assertSame(1, preg_match("/^window\\.open\\('([^']*)', '_blank', 'noopener'\\);$/", $script, $found));
+        $pattern = "/^window\\.open\\('([^']*)', '_blank', 'noopener,noreferrer'\\);$/";
+        $this->assertSame(1, preg_match($pattern, $script, $found));
         $this->assertStringNotContainsString('<', $script);
         $this->assertSame(
             "https://a.test/x');alert(1);//</script>.html",
             json_decode('"' . $found[1] . '"')
         );
+    }
+
+    /**
+     * Plugins and child classes written for the first versions change the address in getProductUrl().
+     *
+     * @return void
+     */
+    public function testAddressCanBeChangedByChildClass(): void
+    {
+        $this->productIsSaved();
+        $this->storeResolver->method('resolve')->willReturn($this->store());
+        $button = $this->getMockBuilder(ViewProduct::class)
+            ->setConstructorArgs([
+                $this->createMock(Context::class),
+                $this->registry,
+                $this->request,
+                $this->storeResolver,
+                $this->availability,
+                $this->storefrontUrl,
+                new Escaper(),
+            ])
+            ->onlyMethods(['getProductUrl'])
+            ->getMock();
+        $button->method('getProductUrl')->willReturn('changed.html');
+
+        $this->assertStringContainsString("'changed.html'", $button->getButtonData()['on_click']);
+    }
+
+    /**
+     * The address is empty when there is nothing to open.
+     *
+     * @return void
+     */
+    public function testNoAddressWithoutProductOrStoreView(): void
+    {
+        $this->assertSame('', $this->button->getProductUrl());
+
+        $this->setUp();
+        $this->productIsSaved();
+        $this->storeResolver->method('resolve')->willReturn(null);
+        $this->assertSame('', $this->button->getProductUrl());
     }
 
     /**

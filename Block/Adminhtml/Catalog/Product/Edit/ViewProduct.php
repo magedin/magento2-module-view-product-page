@@ -106,11 +106,31 @@ class ViewProduct extends Generic
         if ($reason) {
             return $button + ['title' => $reason, 'disabled' => true, 'on_click' => ''];
         }
-        $url = $this->storefrontUrl->get($product, $store);
+        /** Without "noreferrer" the storefront, and any script in it, receives the address of the admin. */
         return $button + [
             'title' => __('View on Storefront: %1', $store->getName()),
-            'on_click' => sprintf("window.open('%s', '_blank', 'noopener');", $this->escaper->escapeJs($url)),
+            'on_click' => sprintf(
+                "window.open('%s', '_blank', 'noopener,noreferrer');",
+                $this->escaper->escapeJs($this->getProductUrl())
+            ),
         ];
+    }
+
+    /**
+     * Get the address opened by the button.
+     *
+     * Public since the first version, so plugins and child classes may use it to change the address.
+     *
+     * @return string Empty when there is no product or store view to open.
+     */
+    public function getProductUrl(): string
+    {
+        $product = $this->getProduct();
+        if (!$product || !$product->getId()) {
+            return '';
+        }
+        $store = $this->storeResolver->resolve($product, $this->getRequestedStoreId());
+        return $store ? $this->storefrontUrl->get($product, $store) : '';
     }
 
     /**

@@ -14,12 +14,17 @@ All notable changes to the `MagedIn_ViewProductPage` module are documented in th
 - When store views share the same address, the button opened the default store view instead of the selected one.
 - A product sold only in another website opened a "page not found".
 - The button was shown for products not saved yet, with an address of the admin.
+- The storefront received the address of the admin when the button was clicked, so its analytics scripts could read
+  the secret admin path.
+- The button opened a "page not found" for a product without a saved visibility, such as an incomplete import.
 - An error when the installation has no default store view.
 
 ### Changed
 
 - The button is disabled, with the reason in the tooltip, when the storefront would answer "page not found".
 - The tooltip tells which store view will be opened.
+- The constructor of the button class has other parameters. A class that extends it and has its own constructor must
+  be updated. `getProductUrl()` still works for plugins and child classes.
 
 ### Added
 

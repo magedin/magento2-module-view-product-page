@@ -31,11 +31,18 @@ class ProductPageAvailability
     private ProductResource $productResource;
 
     /**
-     * @param ProductResource $productResource
+     * @var Visibility
      */
-    public function __construct(ProductResource $productResource)
+    private Visibility $visibility;
+
+    /**
+     * @param ProductResource $productResource
+     * @param Visibility $visibility
+     */
+    public function __construct(ProductResource $productResource, Visibility $visibility)
     {
         $this->productResource = $productResource;
+        $this->visibility = $visibility;
     }
 
     /**
@@ -57,7 +64,9 @@ class ProductPageAvailability
         if ($this->getSavedValue($product, 'status', $store) !== Status::STATUS_ENABLED) {
             return __('This product is disabled in the store view "%1".', $store->getName());
         }
-        if ($this->getSavedValue($product, 'visibility', $store) === Visibility::VISIBILITY_NOT_VISIBLE) {
+        /** A product without a saved visibility, such as an incomplete import, is not shown either. */
+        $visibility = $this->getSavedValue($product, 'visibility', $store);
+        if (!in_array($visibility, array_map('intval', $this->visibility->getVisibleInSiteIds()), true)) {
             return __('This product is not visible individually in the store view "%1".', $store->getName());
         }
         return null;
