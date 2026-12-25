@@ -89,6 +89,10 @@ Use a plugin on `ProductPageAvailability::getUnavailableReason()` to add your ow
 
 Write to support@magedin.com.
 
+## License
+
+Free and open source, under the [Open Software License 3.0](LICENSE.txt).
+
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md).

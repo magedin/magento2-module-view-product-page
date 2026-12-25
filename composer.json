@@ -23,7 +23,7 @@
         "sort-packages": true
     },
     "license": [
-        "proprietary"
+        "OSL-3.0"
     ],
     "authors": [
         {
