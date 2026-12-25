@@ -26,6 +26,8 @@ All notable changes to the `MagedIn_ViewProductPage` module are documented in th
 - The constructor of the button class has other parameters. A class that extends it and has its own constructor must
   be updated. `getProductUrl()` still works for plugins and child classes.
 
+- The license in `composer.json` is OSL-3.0, as in `LICENSE.txt`. It said "proprietary" by mistake.
+
 ### Added
 
 - Unit tests.
