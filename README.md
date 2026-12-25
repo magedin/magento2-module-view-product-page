@@ -71,11 +71,14 @@ vendor/bin/phpunit -c dev/tests/unit/phpunit.xml.dist app/code/MagedIn/ViewProdu
 ## Customization
 
 Use a plugin on `ProductPageAvailability::getUnavailableReason()` to add your own reasons, or on
-`StoreResolver::resolve()` to choose another store view.
+`StoreResolver::resolve()` to choose another store view. To change only the address, use
+`ViewProduct::getProductUrl()`.
 
 ## Troubleshooting
 
 - **The button is disabled.** Hold the pointer over it to read the reason.
+- **The next page opens in another store view.** When store views share the same address, the button chooses the
+  store view of the product page only. Use the store switcher of the storefront to continue in it.
 - **The page is not up to date.** Clean the page cache and check that the indexers ran.
 - **A product changed in "All Store Views" does not change on the storefront.** Up to version 1.0.1, a product
   saved in "All Store Views" was saved in the default store view. The values saved there still have priority. Select

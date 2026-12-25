@@ -15,6 +15,7 @@ namespace MagedIn\ViewProductPage\Test\Unit\Model;
 
 use MagedIn\ViewProductPage\Model\ProductPageAvailability;
 use Magento\Catalog\Model\Product;
+use Magento\Catalog\Model\Product\Visibility;
 use Magento\Catalog\Model\ResourceModel\Product as ProductResource;
 use Magento\Store\Model\Store;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -55,7 +56,10 @@ class ProductPageAvailabilityTest extends TestCase
             [10, 'visibility', 2, $visibility],
         ]);
 
-        $reason = (new ProductPageAvailability($resource))->getUnavailableReason($product, $store);
+        $visibilities = $this->createMock(Visibility::class);
+        $visibilities->method('getVisibleInSiteIds')->willReturn(['3', 2, 4]);
+
+        $reason = (new ProductPageAvailability($resource, $visibilities))->getUnavailableReason($product, $store);
 
         $this->assertSame($expected, $reason ? $reason->render() : null);
     }
@@ -69,6 +73,7 @@ class ProductPageAvailabilityTest extends TestCase
     {
         $website = 'This product is not assigned to the website of the store view "German".';
         $disabled = 'This product is disabled in the store view "German".';
+        $hidden = 'This product is not visible individually in the store view "German".';
         return [
             'visible in catalog and search' => [true, ['1'], '1', '4', null],
             'visible in catalog' => [true, ['1'], '1', '2', null],
@@ -78,9 +83,8 @@ class ProductPageAvailabilityTest extends TestCase
             'no website' => [true, [], '1', '4', $website],
             'product disabled' => [true, ['1'], '2', '4', $disabled],
             'status never saved' => [true, ['1'], false, '4', $disabled],
-            'not visible individually' => [
-                true, ['1'], '1', '1', 'This product is not visible individually in the store view "German".',
-            ],
+            'not visible individually' => [true, ['1'], '1', '1', $hidden],
+            'visibility never saved' => [true, ['1'], '1', false, $hidden],
         ];
     }
 }
