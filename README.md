@@ -34,6 +34,8 @@ bin/magento setup:upgrade
 bin/magento setup:di:compile
 ```
 
+In production mode, also run `bin/magento setup:static-content:deploy`.
+
 ## Manual Installation
 
 Copy the files to `app/code/MagedIn/ViewProductPage` and run the three `bin/magento` commands above.
