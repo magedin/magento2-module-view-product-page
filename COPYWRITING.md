@@ -50,7 +50,9 @@ Works with any theme. The extension changes only the admin.
 
 Tested: Magento Open Source 2.4.9 and 2.4.8-p5 with PHP 8.4, and 2.4.7-p10 with PHP 8.3.
 
-Not tested: the latest fixes on 2.4.8 and 2.4.7, Adobe Commerce, production mode, PHP 7.4.
+Also tested on Adobe Commerce 2.4.9, and on Adobe Commerce 2.4.9 with B2B 1.5.3, in production mode: the button in the product page of the admin.
+
+Not tested: the latest fixes on 2.4.8 and 2.4.7, production mode on 2.4.8 and 2.4.7, PHP 7.4.
 
 ## Installation and update
 
